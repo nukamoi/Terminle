@@ -374,6 +374,13 @@ function showAnswer(className, text) {
     el.scrollIntoView({ block: "nearest", behavior });
 }
 
+function guessRow(text, correct = false) {
+    const row = document.createElement("li");
+    row.textContent = text;
+    if (correct) row.className = "ok";
+    return row;
+}
+
 // View functions
 function render() {
     renderStatus();
@@ -401,12 +408,8 @@ function render() {
     }
     $("code").replaceChildren(codeEl);
 
-    $("wrongguesses").replaceChildren(
-        ...today.wrong.map((w) => {
-            const li = document.createElement("li");
-            li.textContent = w;
-            return li;
-        })
+    $("previousguesses").replaceChildren(
+        ...today.wrong.map((guess) => guessRow(guess))
     );
 
     showAnswer("", "");
@@ -424,7 +427,7 @@ function showFinish() {
     const score = today.results.filter((r) => r.correct).length;
     $("guess").disabled = true;
     $("code").replaceChildren();
-    $("wrongguesses").replaceChildren();
+    $("previousguesses").replaceChildren();
     $("next").hidden = true;
     showAnswer("final", `Done for today! ${score}/${puzzles.length}\n\n${shareText()}`);
     $("share").hidden = false;
@@ -446,6 +449,7 @@ function finishPuzzle(correct, puzzle) {
     locked = true;
     $("guess").disabled = true;
     if (correct) {
+        $("guess").classList.remove("shake");
         const win = $("window");
         win.classList.remove("glow");
         void win.offsetWidth;
@@ -479,6 +483,7 @@ function submitGuess() {
     $("guess").value = "";
 
     if (isCorrect(input, puzzle)) {
+        $("previousguesses").append(guessRow(input, true));
         finishPuzzle(true, puzzle);
         return;
     }
